@@ -1,5 +1,6 @@
 import { Meta } from "..";
 import { EngineScrapeResult } from "../engines";
+import { redditPostprocessor } from "./reddit";
 import { youtubePostprocessor } from "./youtube";
 
 export interface Postprocessor {
@@ -11,4 +12,9 @@ export interface Postprocessor {
   ) => Promise<EngineScrapeResult>;
 }
 
-export const postprocessors: Postprocessor[] = [youtubePostprocessor];
+// Each site's postprocessor is a file of its own in this folder, listed here
+// and in README.md beside it (a test checks the two agree).
+export const postprocessors: Postprocessor[] = [
+  youtubePostprocessor,
+  redditPostprocessor,
+];

@@ -19,6 +19,10 @@ export async function scrapeURLWithPlaywright(
       timeout: meta.abort.scrapeTimeout(),
       headers: meta.options.headers,
       skip_tls_verification: meta.options.skipTlsVerification,
+      // Kenward's fork: Kenward's Browser opens a page's folded parts ("more
+      // replies", "view more comments") before handing it over. Firecrawl's own
+      // playwright-service ignores the field.
+      show_more: true,
     },
     method: "POST",
     logger: meta.logger.child("scrapeURLWithPlaywright/robustFetch"),
