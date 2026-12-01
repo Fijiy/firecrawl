@@ -20,8 +20,21 @@ import type { EngineScrapeResult } from "../engines";
 import { config } from "../../../config";
 import { parseMarkdown } from "../../../lib/html-to-markdown";
 
-/** How many pages of hidden replies are opened for one thread, at most. */
-export const MOST_MORE_PAGES = 5;
+/**
+ * The rule for hidden replies (2026-11-30): a thread of up to
+ * HIDDEN_REPLIES_UP_TO comments, by its post's count, has its hidden-reply
+ * pages opened, at most MOST_HIDDEN_PAGES of them; a bigger one has none
+ * opened. Measured on r/LocalLLaMA, r/Swimming and others: under about 70
+ * comments the hidden replies held whole conversations (3 replies deep became
+ * 8); over about 100, twenty pages brought back 9 comments. How often Reddit is
+ * visited is Kenward's Browser's (pace.mjs), which refuses a page of hidden
+ * replies over Reddit's budget. A robot check or block is planned to go to the
+ * solver container; until then that page is simply not opened.
+ */
+export const HIDDEN_REPLIES_UP_TO = 75;
+export const MOST_HIDDEN_PAGES = 15;
+/** A page of hidden replies is not begun with less of the scrape's time left than this. */
+const PAGE_NEEDS_MS = 15_000;
 
 type Comment = { kind: "comment"; id: string; depth: number; author: string; score: string | null; created: string | null; body: string };
 type More = { kind: "more"; parent: string | null; depth: number; url: string; label: string };
@@ -148,25 +161,30 @@ export function putBack(parts: Part[], more: More, page: Part[]): Part[] {
   return [...parts.slice(0, at), ...found, ...parts.slice(at + 1)];
 }
 
-/** Opens a page through the browser service, without opening its folded parts. Null when it can't be read. */
-export type Open = (url: string) => Promise<string | null>;
-
-const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+/**
+ * Opens a page through the browser service, without opening its folded parts:
+ * its HTML, null when it can't be read, or "budget" when the Browser refused
+ * it because Reddit's visits for now are used up.
+ */
+export type Open = (url: string) => Promise<string | null | "budget">;
 
 function browserOpen(meta: Meta): Open | null {
   const service = config.PLAYWRIGHT_MICROSERVICE_URL;
   if (!service) return null;
   return async url => {
-    // As a person would: a pause before each page.
-    await wait(1_500 + Math.random() * 1_500);
+    // Nothing is begun that the scrape's own time can't see finished.
+    const left = meta.abort.scrapeTimeout();
+    if (left !== undefined && left < PAGE_NEEDS_MS) return "budget";
     try {
+      // An optional visit: Kenward's Browser paces it and refuses it over Reddit's budget.
       const response = await fetch(service, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ url, timeout: 45_000, show_more: false }),
+        body: JSON.stringify({ url, timeout: 45_000, show_more: false, optional: true }),
         signal: AbortSignal.timeout(90_000),
       });
-      const answer = (await response.json()) as { content?: string; pageStatusCode?: number; robotCheck?: boolean };
+      const answer = (await response.json()) as { content?: string; pageStatusCode?: number; robotCheck?: boolean; budgetUsed?: boolean };
+      if (answer.budgetUsed) return "budget";
       if (!response.ok || answer.robotCheck || (answer.pageStatusCode ?? 0) >= 400) return null;
       return answer.content ?? null;
     } catch (error) {
@@ -177,7 +195,9 @@ function browserOpen(meta: Meta): Open | null {
 }
 
 /** Opens up to `most` pages of hidden replies and puts their comments in place. */
-export async function openHiddenReplies(thread: Thread, open: Open, most = MOST_MORE_PAGES): Promise<Thread & { opened: number }> {
+export async function openHiddenReplies(thread: Thread, open: Open, most = MOST_HIDDEN_PAGES): Promise<Thread & { opened: number }> {
+  if (thread.comments !== null && thread.comments > HIDDEN_REPLIES_UP_TO) return { ...thread, opened: 0 };
+  most = Math.min(most, MOST_HIDDEN_PAGES);
   let { parts } = thread;
   let opened = 0;
   const tried = new Set<string>();
@@ -189,6 +209,8 @@ export async function openHiddenReplies(thread: Thread, open: Open, most = MOST_
     if (!next) break;
     tried.add(next.url);
     const html = await open(next.url);
+    // Reddit's visits for now are used up, or the scrape's time: no more hidden pages for this thread.
+    if (html === "budget") break;
     opened += 1;
     const found = html ? await readReddit(html, next.url) : null;
     if (found?.kind === "thread") parts = putBack(parts, next, found.parts);

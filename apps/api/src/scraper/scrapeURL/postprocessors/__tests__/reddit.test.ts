@@ -10,7 +10,7 @@ vi.mock("../../../../lib/html-to-markdown", () => ({
       .trim(),
 }));
 
-import { isRedditPage, openHiddenReplies, readReddit, redditPostprocessor, threadMarkdown, type Thread } from "../reddit";
+import { HIDDEN_REPLIES_UP_TO, isRedditPage, openHiddenReplies, readReddit, redditPostprocessor, threadMarkdown, type Thread } from "../reddit";
 
 const comment = (id: string, author: string, depth: number, score: number, text: string, inner = "") =>
   `<shreddit-comment thingid="${id}" author="${author}" depth="${depth}" score="${score}" created="2026-03-0${depth + 2}T06:36:46+0000">
@@ -69,6 +69,25 @@ describe("the Reddit postprocessor", () => {
     expect(asked).toEqual(["https://www.reddit.com/r/framework/comments/1rildmm/comment/t1_b/?force-legacy-sct=1"]);
     expect(whole.parts.map(part => `${part.depth} ${part.kind === "comment" ? part.author : "more"}`)).toEqual(["0 simism", "1 WiseBear06", "2 simism", "2 ArawakCC", "0 RevMen"]);
     expect(threadMarkdown(whole)).not.toMatch(/not opened/);
+  });
+
+  it("opens no hidden replies for a thread over 75 comments, and stops when Reddit's visits are used up", async () => {
+    expect(HIDDEN_REPLIES_UP_TO).toBe(75);
+    const asked: string[] = [];
+    const open = async (url: string) => {
+      asked.push(url);
+      return "budget" as const;
+    };
+
+    const big = (await readReddit(thread(76, comment("t1_a", "a", 0, 1, "Hi", more("t1_a", 3))), URL_)) as Thread & { kind: "thread" };
+    expect((await openHiddenReplies(big, open)).opened).toBe(0);
+    expect(asked).toEqual([]);
+
+    const small = (await readReddit(MAIN, URL_)) as Thread & { kind: "thread" };
+    const read = await openHiddenReplies(small, open);
+    expect(asked).toHaveLength(1);
+    expect(read.opened).toBe(0);
+    expect(threadMarkdown(read)).toMatch(/2 more replies not opened/);
   });
 
   it("reads a feed as one row for each post", async () => {

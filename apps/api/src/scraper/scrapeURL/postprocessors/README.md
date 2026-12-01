@@ -9,7 +9,7 @@ disagree.
 | Postprocessor | File | Sites | What it does |
 | --- | --- | --- | --- |
 | youtube | `youtube.ts` | youtube.com videos, youtu.be | Firecrawl's own. The video's details and transcript, from Firecrawl's hosted media service (`AVGRAB_SERVICE_URL`); without that service it does nothing. |
-| reddit | `reddit.ts` | www.reddit.com, reddit.com | Kenward's fork. Threads: the post, then every comment with its author, points, date and replies nested under it, with up to 5 pages of hidden replies ("1 more reply", "More replies") opened through the browser service and put in place. Feeds: one row per post. |
+| reddit | `reddit.ts` | www.reddit.com, reddit.com | Kenward's fork. Threads: the post, then every comment with its author, points, date and replies nested under it, with hidden replies ("1 more reply", "More replies") opened through the browser service and put in place for threads of 75 comments or fewer, at most 15 pages, as Kenward's Browser paces Reddit. Feeds: one row per post. |
 
 To add one (X or Instagram, say): write `<site>.ts` exporting a
 `Postprocessor` (`shouldRun` says which addresses it reads; `run` returns the
