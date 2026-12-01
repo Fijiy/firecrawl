@@ -1,8 +1,10 @@
 # Kenward's fork: builds Firecrawl's API image from this branch for Intel and
 # AMD chips and for ARM chips (a Mac's Docker), each on a machine of its own
 # kind, and publishes them under one name: ghcr.io/fijiy/firecrawl:<version>,
-# with <version> from apps/api/KENWARD_VERSION. Started by hand only: a version
-# is moved up on purpose. GitHub's machines cost nothing for a public repo.
+# with <version> from apps/api/KENWARD_VERSION, and as ghcr.io/fijiy/firecrawl:kenward,
+# which always names the newest (stealth-web-mcp follows it; Kenward names an
+# exact version). Started by hand only: a version is moved up on purpose.
+# GitHub's machines cost nothing for a public repo.
 #
 # After the first publish: make the package public on GitHub (Package
 # settings, Change visibility), and put the image's content hash in Kenward's
@@ -61,5 +63,5 @@ jobs:
       - name: One name for both chip types
         run: |
           image=ghcr.io/fijiy/firecrawl:${{ steps.version.outputs.version }}
-          docker buildx imagetools create -t "$image" "$image-amd64" "$image-arm64"
+          docker buildx imagetools create -t "$image" -t ghcr.io/fijiy/firecrawl:kenward "$image-amd64" "$image-arm64"
           docker buildx imagetools inspect "$image"
