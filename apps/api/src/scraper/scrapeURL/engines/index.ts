@@ -96,7 +96,11 @@ const engines: Engine[] = [
       ]
     : []),
   ...(usePlaywright ? ["playwright" as const] : []),
-  "fetch",
+  // Kenward's fork: with a browser service, a web page is only ever read by
+  // it. Firecrawl's plain request ("fetch") would otherwise start beside a
+  // slow browser and win, reading the page without the browser, its
+  // fingerprint or its proxies. It stays only for a Firecrawl with no browser.
+  ...(usePlaywright ? [] : ["fetch" as const]),
   "pdf",
   "document",
   // Image OCR needs FirePDF; without it the engine would only be a wasted
