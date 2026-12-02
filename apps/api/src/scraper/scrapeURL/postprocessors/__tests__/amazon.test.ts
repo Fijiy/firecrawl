@@ -54,12 +54,12 @@ const BOOK = `<html><body>
   <div id="detailBullets_feature_div"><ul><li><span class="a-list-item"><span>Publisher &rlm; : &lrm;</span><span>Ballantine Books</span></span></li><li><span class="a-list-item"><span>Print length &rlm; : &lrm;</span><span>496 pages</span></span></li></ul></div>
 </body></html>`;
 
-const result = (asin: string, title: string, { sponsored = false, price = "$21.99", was = "", used = "", bought = "10K+ bought in past month", badge = "" } = {}) => `
+const result = (asin: string, title: string, { sponsored = false, price = "$21.99", was = "", each = "", used = "", bought = "10K+ bought in past month", badge = "" } = {}) => `
   <div data-component-type="s-search-result" data-asin="${asin}">
     ${badge ? `<span class="a-badge-text">${badge}</span>` : ""}
     <div data-cy="title-recipe"><a href="/x/dp/${asin}/ref=sr_1_1"><h2 aria-label="${sponsored ? "Sponsored Ad - " : ""}${title.split(",")[0]}"><span>${title.split(",")[0]}</span></h2></a>${title.slice(title.indexOf(","))}</div>
     <div data-cy="reviews-block"><span aria-label="4.6 out of 5 stars, rating details"></span><a aria-label="6,369 ratings">(6.3K)</a> <span>${bought}</span></div>
-    <div data-cy="price-recipe"><span class="a-price"><span class="a-offscreen">${price}</span></span>${was ? `<span class="a-price a-text-price"><span class="a-offscreen">${was}</span></span>` : ""}</div>
+    <div data-cy="price-recipe"><span class="a-price"><span class="a-offscreen">${price}</span></span>${each ? ` (<span class="a-price a-text-price" data-a-size="b" data-a-color="secondary"><span class="a-offscreen">${each}</span></span>/count)` : ""}${was ? `<span class="a-price a-text-price" data-a-size="b" data-a-strike="true"><span class="a-offscreen">${was}</span></span>` : ""}</div>
     ${used ? `<div data-cy="secondary-offer-recipe">More Buying Choices<span class="a-price"><span class="a-offscreen">${used}</span></span></div>` : ""}
   </div>`;
 
@@ -68,6 +68,7 @@ const SEARCH = `<html><head><title>Amazon.com : usb c hub</title></head><body>
   ${result("B0BQLLB61B", "Anker USB C Hub, 5-in-1 USBC to HDMI Splitter", { sponsored: true })}
   ${result("B0DXJQT19B", "Anker USB C Hub, 7in1 Multi-Port USB Adapter (Charger Not Included)", { was: "$25.99", badge: "Overall Pick" })}
   ${result("B0BY27XSJ3", "Belkin 100W 10Gbps Multiport USB-C Hub, 4 USB-C Ports", { price: "$42.99", used: "$27.47", bought: "" })}
+  ${result("B07BNSVXG8", "Swim Goggles, Pack of 2", { price: "$8.89", each: "$4.45", bought: "" })}
   ${result("B0DXJQT19B", "Anker USB C Hub, 7in1 Multi-Port USB Adapter (Charger Not Included)")}
   <a class="s-pagination-next" href="/s?k=usb+c+hub&amp;page=2">Next</a>
 </body></html>`;
@@ -100,7 +101,7 @@ describe("the Amazon postprocessor", () => {
     expect(markdown).not.toContain("## Ratings");
   });
 
-  it("extracts a search: one row per product with its own price, ads and repeats left out, and the next page", async () => {
+  it("extracts a search: one row per product with its own price (a multipack's price per item isn't its list price), ads and repeats left out, and the next page", async () => {
     const markdown = (await readAmazon(SEARCH, "https://www.amazon.com/s?k=usb+c+hub"))!;
     expect(markdown).toBe(
       [
@@ -111,6 +112,8 @@ describe("the Amazon postprocessor", () => {
         "1. Anker USB C Hub, 7in1 Multi-Port USB Adapter (Charger Not Included)\n   https://www.amazon.com/dp/B0DXJQT19B\n   $21.99 (list price $25.99) · 4.6 out of 5 stars (6,369 ratings) · 10K+ bought in past month · Overall Pick",
         "",
         "2. Belkin 100W 10Gbps Multiport USB-C Hub, 4 USB-C Ports\n   https://www.amazon.com/dp/B0BY27XSJ3\n   $42.99 · 4.6 out of 5 stars (6,369 ratings)",
+        "",
+        "3. Swim Goggles, Pack of 2\n   https://www.amazon.com/dp/B07BNSVXG8\n   $8.89 · 4.6 out of 5 stars (6,369 ratings)",
         "",
         "Next page: https://www.amazon.com/s?k=usb+c+hub&page=2",
       ].join("\n"),

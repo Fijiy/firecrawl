@@ -151,7 +151,7 @@ export async function readProduct(html: string, address: string): Promise<string
     "#tmmSwatches .a-button-selected .slot-price",
     "#price",
   ]);
-  const listPrice = priceIn($, ["#corePriceDisplay_desktop_feature_div .basisPrice .a-offscreen", "#apex_desktop .basisPrice .a-offscreen", "#corePrice_feature_div .a-text-price .a-offscreen"]);
+  const listPrice = priceIn($, ["#corePriceDisplay_desktop_feature_div .basisPrice .a-offscreen", "#apex_desktop .basisPrice .a-offscreen", '#corePrice_feature_div .a-text-price[data-a-strike="true"] .a-offscreen']);
   const format = flat($("#tmmSwatches .a-button-selected .slot-title, #tmmSwatches .swatchElement.selected .a-button-text > span").first().text());
   const stock = flat($("#availability").first().text());
 
@@ -212,7 +212,8 @@ export function readSearch(html: string, address: string): string | null {
     // Its own price, not the "More Buying Choices" one of used and other sellers' offers.
     const priceBlock = item.find('[data-cy="price-recipe"]').length ? item.find('[data-cy="price-recipe"]') : item;
     const price = flat(priceBlock.find(".a-price:not(.a-text-price) .a-offscreen").first().text());
-    const listPrice = flat(priceBlock.find(".a-price.a-text-price .a-offscreen").first().text());
+    // The list price is struck through; a multipack's price per item ("$4.45/count") isn't.
+    const listPrice = flat(priceBlock.find('.a-price.a-text-price[data-a-strike="true"] .a-offscreen').first().text());
     const rating = flat(item.find('[aria-label*="out of 5 stars"]').first().attr("aria-label")).replace(/, rating details$/i, "");
     const ratings = flat(item.find('[aria-label$=" ratings"], [aria-label$=" rating"]').first().attr("aria-label"));
     const bought = flat(item.find('[data-cy="reviews-block"]').text()).match(/[\d.,]+K?\+? bought in past (?:month|week)/i)?.[0];
