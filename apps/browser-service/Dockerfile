@@ -29,7 +29,7 @@
 # types. stealth-browser's image isn't published: it is built on the computer
 # that runs it (its docker/README.md).
 
-ARG STEALTH_BROWSER_IMAGE=ghcr.io/fijiy/stealth-browser:158.0.8127.88-3
+ARG STEALTH_BROWSER_IMAGE=ghcr.io/fijiy/stealth-browser:158.0.8127.88-4
 ARG NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
 ARG TARGETARCH
 ARG ENGINE=${TARGETARCH}

@@ -1,6 +1,6 @@
 {
   "name": "firecrawl-browser-service",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Firecrawl's browser service, Kenward's version: what Firecrawl asks to open a page (POST /scrape), with stealth-browser's Chromium, its proxy router and stealth-checks.",
   "type": "module",

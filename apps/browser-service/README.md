@@ -73,7 +73,7 @@ stealth-browser's `docker/README.md`.
 
 ## How stealth-checks is loaded
 
-stealth-browser's image has it at `/opt/stealth-checks` (from `158.0.8127.88-3` on), at
+stealth-browser's image has it at `/opt/stealth-checks` (from `158.0.8127.88-3` on; `-4`, which this version is built on, ticks a page's own "I am human" box, as Amazon's newer check has), at
 the commit its `docker/base/STEALTH_CHECKS_REVISION` names. The Dockerfile links it at
 `node_modules/stealth-checks`, and the service imports it by that name (or from
 `STEALTH_CHECKS_DIR`, which the image sets, if the link isn't there). As it starts, it
@@ -137,7 +137,7 @@ docker run -d --name browser-service -p 127.0.0.1:3000:3000 \
   -e BROWSER_GATE=http://pages:local@127.0.0.1:3128 \
   -e STEALTH_PROXY_OPEN_INTERNET_ONLY=1 \
   -v browser-profiles:/profile -v browser-proxy:/var/lib/stealth-proxy \
-  ghcr.io/fijiy/firecrawl-browser-service:0.1.0
+  ghcr.io/fijiy/firecrawl-browser-service:0.1.1
 ```
 
 Then point Firecrawl at it: `PLAYWRIGHT_MICROSERVICE_URL=http://browser-service:3000/scrape`.
