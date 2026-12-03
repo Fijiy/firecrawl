@@ -875,6 +875,11 @@ const scrapeOptionFields = z.strictObject({
   threatProtection: threatProtectionOverrideSchema.optional(),
   auditMetadata: auditMetadataSchema.optional(),
 
+  // Kenward's fork: how many pages more a site extractor may open for this page,
+  // such as a Reddit thread's pages of hidden replies. 0 opens none (stealth-web-mcp,
+  // which wants answers fast); left out, each extractor's own most (Kenward).
+  extractorPages: z.int().nonnegative().max(100).optional(),
+
   profile: z
     .object({
       name: browserProfileNameSchema,

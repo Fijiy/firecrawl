@@ -230,8 +230,11 @@ export const redditPostprocessor: Postprocessor = {
     if (!reading) return engineResult;
     let markdown: string;
     if (reading.kind === "thread") {
-      const open = browserOpen(meta);
-      const thread = open ? await openHiddenReplies(reading, open) : { ...reading, opened: 0 };
+      // The request may say how many pages of hidden replies to open (extractorPages): 0 opens none, and the thread
+      // comes back with every comment on its page and a line for each link to hidden replies.
+      const most = Math.min(meta.options?.extractorPages ?? MOST_HIDDEN_PAGES, MOST_HIDDEN_PAGES);
+      const open = most > 0 ? browserOpen(meta) : null;
+      const thread = open ? await openHiddenReplies(reading, open, most) : { ...reading, opened: 0 };
       markdown = threadMarkdown(thread);
       meta.logger.info("Reddit: read the thread", { comments: thread.comments, shown: thread.parts.filter(part => part.kind === "comment").length, opened: thread.opened });
     } else {

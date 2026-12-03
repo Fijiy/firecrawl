@@ -12,6 +12,8 @@ vi.mock("../../../../lib/html-to-markdown", () => ({
 
 import { HIDDEN_REPLIES_UP_TO, isRedditPage, openHiddenReplies, readReddit, redditPostprocessor, threadMarkdown, type Thread } from "../reddit";
 
+vi.mock("../../../../config", () => ({ config: { PLAYWRIGHT_MICROSERVICE_URL: "http://browser.test/scrape" } }));
+
 const comment = (id: string, author: string, depth: number, score: number, text: string, inner = "") =>
   `<shreddit-comment thingid="${id}" author="${author}" depth="${depth}" score="${score}" created="2026-03-0${depth + 2}T06:36:46+0000">
     <img alt="u/${author} avatar" src="https://example.com/${author}.png">
@@ -88,6 +90,26 @@ describe("the Reddit postprocessor", () => {
     expect(asked).toHaveLength(1);
     expect(read.opened).toBe(0);
     expect(threadMarkdown(read)).toMatch(/2 more replies not opened/);
+  });
+
+  it("opens no hidden replies when the request asks for none (extractorPages: 0), and still reads every comment on the page", async () => {
+    const fetched = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(JSON.stringify({ content: HIDDEN, pageStatusCode: 200 })));
+    const meta = (extractorPages?: number) => ({ options: { extractorPages }, logger: { info: () => {}, warn: () => {} }, abort: { scrapeTimeout: () => undefined } }) as any;
+    try {
+      const none = await redditPostprocessor.run(meta(0), { url: URL_, html: MAIN, statusCode: 200 } as any);
+      expect(fetched).not.toHaveBeenCalled();
+      expect(none.markdown).toContain("**simism**");
+      expect(none.markdown).toContain("**RevMen**");
+      expect(none.markdown).toMatch(/\(2 more replies not opened: https:\/\/www\.reddit\.com\/r\/framework\/comments\/1rildmm\/comment\/t1_b\//);
+      expect(none.postprocessorsUsed).toEqual(["reddit"]);
+
+      // Left out, the extractor's own most: the hidden replies are opened and put in place.
+      const all = await redditPostprocessor.run(meta(undefined), { url: URL_, html: MAIN, statusCode: 200 } as any);
+      expect(fetched).toHaveBeenCalledTimes(1);
+      expect(all.markdown).toContain("**ArawakCC**");
+    } finally {
+      fetched.mockRestore();
+    }
   });
 
   it("reads a feed as one row for each post", async () => {
