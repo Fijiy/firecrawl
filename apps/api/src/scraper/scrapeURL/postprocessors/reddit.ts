@@ -27,9 +27,10 @@ import { parseMarkdown } from "../../../lib/html-to-markdown";
  * opened. Measured on r/LocalLLaMA, r/Swimming and others: under about 70
  * comments the hidden replies held whole conversations (3 replies deep became
  * 8); over about 100, twenty pages brought back 9 comments. How often Reddit is
- * visited is Kenward's Browser's (pace.mjs), which refuses a page of hidden
- * replies over Reddit's budget. A robot check or block is planned to go to the
- * solver container; until then that page is simply not opened.
+ * visited is the browser service's (apps/browser-service/pace.mjs): at least 5
+ * seconds apart, with no budget of visits since 2026-12-02. A robot check or
+ * block is planned to go to the solver container; until then that page is
+ * simply not opened.
  */
 export const HIDDEN_REPLIES_UP_TO = 75;
 export const MOST_HIDDEN_PAGES = 15;

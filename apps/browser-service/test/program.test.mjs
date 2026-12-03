@@ -253,7 +253,7 @@ test('a link to another address leaves the page; one to a part of it doesn’t',
   assert.equal(leavesPage('https://example.com/', here), true);
 });
 
-test('Reddit is visited at most once every 10 seconds, and an optional visit over 20 in 10 minutes isn’t made', async () => {
+test('Reddit is visited at most once every 5 seconds, with no budget of visits', async () => {
   let clock = 0;
   const slept = [];
   const pace = pacer({
@@ -267,12 +267,16 @@ test('Reddit is visited at most once every 10 seconds, and an optional visit ove
   assert.equal(pacedSite('www.reddit.com'), 'reddit.com');
   assert.equal(pacedSite('notreddit.com'), null);
   assert.equal(await pace.visit('www.reddit.com'), true);
-  clock += 3_000;
+  clock += 2_000;
   assert.equal(await pace.visit('www.reddit.com'), true);
-  assert.deepEqual(slept, [7_000]);
-  for (let visit = 2; visit < 20; visit += 1) assert.equal(await pace.visit('www.reddit.com', { optional: true }), true);
-  assert.equal(await pace.visit('www.reddit.com', { optional: true }), false);
-  assert.equal(await pace.visit('www.reddit.com'), true);
+  assert.deepEqual(slept, [3_000]);
+  // Fifty more, each 5 seconds after the last: none is refused.
+  for (let visit = 0; visit < 50; visit += 1) assert.equal(await pace.visit('www.reddit.com'), true);
+  assert.equal(slept.length, 51);
+  assert.ok(slept.slice(1).every((ms) => ms === 5_000));
+  // Another site isn't paced.
+  assert.equal(await pace.visit('www.example.com'), true);
+  assert.equal(slept.length, 51);
 });
 
 // ---------------------------------------------------------------- its questions to the proxy router beside it

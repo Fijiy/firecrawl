@@ -131,8 +131,16 @@ export function checkStep({ loaded, solverUrl = null, solverKey = null, log = ()
   return {
     using: which,
     solver,
-    async run(page, { askedUrl, mayTake }) {
-      const found = await loaded.checks.solveCheck(page, { askedUrl, mayTake, log, solver });
+    async run(page, { askedUrl, mayTake, lastResponse = () => null }) {
+      // The site's last status: a check's words with a refusal (403, 429, 503) are a check even when the page holds none of a check's parts.
+      const status = () => {
+        try {
+          return lastResponse()?.status?.() ?? null;
+        } catch {
+          return null;
+        }
+      };
+      const found = await loaded.checks.solveCheck(page, { askedUrl, mayTake, log, solver, status });
       return { cleared: found.cleared === true, movedAway: found.movedAway === true, kind: found.kind ?? null, acted: found.acted ?? [], solverUsed: found.solverUsed === true };
     },
   };

@@ -23,8 +23,8 @@ and opens each page the way a person's browser would:
 - **Only the open internet:** every address is checked before it is reached, so a page
   can never make the browser reach the computer it runs on, the home network or a
   Tailscale network.
-- **Pace:** a site that blocks an address it sees too often (Reddit) is visited at its
-  own pace (`pace.mjs`, one table by site).
+- **Pace:** a site that blocks an address it sees too often is visited at its own
+  pace (`pace.mjs`, one table by site): Reddit, at least 5 seconds apart.
 - **Folded parts:** with `show_more`, "more replies" and "view more comments" are opened
   before the page is read (`expand.mjs`). This fork's Firecrawl asks for it.
 
@@ -36,7 +36,7 @@ both run it. It used to live in each of them (`deploy/browser`, `browser/`).
 
 ```
 POST /scrape  {url, wait_after_load?, timeout?, headers?, check_selector?, skip_tls_verification?, show_more?, optional?}
-           -> {content, pageStatusCode, contentType, url, pageError?, robotCheck, shownMore?, budgetUsed?}
+           -> {content, pageStatusCode, contentType, url, pageError?, robotCheck, shownMore?}
 GET  /health  -> {status: "healthy", maxConcurrentPages, activePages}
 ```
 
@@ -45,7 +45,7 @@ The fields Firecrawl's own service has mean what they mean there. This fork's:
 | Field | What it says |
 | --- | --- |
 | `show_more` (asked) | Open the page's folded parts before reading it. `shownMore` says what was opened: `{clicks, ms, stopped, leftClosed, elsewhere}`. |
-| `optional` (asked) | This visit may be left out. When the site's budget for now is used up, the answer is `pageStatusCode: 429`, `budgetUsed: true` and no page. |
+| `optional` (asked) | Accepted, and changes nothing: since 0.1.2 a site has no budget of visits, only a gap between them. |
 | `robotCheck` | A robot check still stood in place of the page when it was handed on. When one cleared, the page is the one that came after it, with that page's status. |
 
 A page on an address that isn't on the open internet is answered `pageStatusCode: 403`
@@ -73,7 +73,7 @@ stealth-browser's `docker/README.md`.
 
 ## How stealth-checks is loaded
 
-stealth-browser's image has it at `/opt/stealth-checks` (from `158.0.8127.88-3` on; `-4`, which this version is built on, ticks a page's own "I am human" box, as Amazon's newer check has), at
+stealth-browser's image has it at `/opt/stealth-checks` (from `158.0.8127.88-3` on; `-4` ticks a page's own "I am human" box, as Amazon's newer check has; `-5`, which this version is built on, knows a check by what the page holds, not its length, and this service hands it the site's last status), at
 the commit its `docker/base/STEALTH_CHECKS_REVISION` names. The Dockerfile links it at
 `node_modules/stealth-checks`, and the service imports it by that name (or from
 `STEALTH_CHECKS_DIR`, which the image sets, if the link isn't there). As it starts, it
@@ -137,7 +137,7 @@ docker run -d --name browser-service -p 127.0.0.1:3000:3000 \
   -e BROWSER_GATE=http://pages:local@127.0.0.1:3128 \
   -e STEALTH_PROXY_OPEN_INTERNET_ONLY=1 \
   -v browser-profiles:/profile -v browser-proxy:/var/lib/stealth-proxy \
-  ghcr.io/fijiy/firecrawl-browser-service:0.1.1
+  ghcr.io/fijiy/firecrawl-browser-service:0.1.2
 ```
 
 Then point Firecrawl at it: `PLAYWRIGHT_MICROSERVICE_URL=http://browser-service:3000/scrape`.

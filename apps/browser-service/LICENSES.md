@@ -6,8 +6,8 @@ Everything else is other people's, unmodified:
 | Program | Version | Licence | Source |
 | --- | --- | --- | --- |
 | Patchright (and patchright-core) | 1.64.3 | Apache-2.0 | https://github.com/Kaliiiiiiiiii-Vinyzu/patchright |
-| stealth-browser, with the stealth engine: Chromium with ungoogled-chromium's and Clearcote's changes, and its image | Chromium 158.0.8127.88, image 158.0.8127.88-4 | BSD-3-Clause, and its parts' own | https://github.com/Fijiy/stealth-browser |
-| stealth-browser's proxy router (`/opt/stealth-proxy`) and its entrypoint, with the stealth and chromium engines | image 158.0.8127.88-4 | BSD-3-Clause | https://github.com/Fijiy/stealth-browser |
+| stealth-browser, with the stealth engine: Chromium with ungoogled-chromium's and Clearcote's changes, and its image | Chromium 158.0.8127.88, image 158.0.8127.88-5 | BSD-3-Clause, and its parts' own | https://github.com/Fijiy/stealth-browser |
+| stealth-browser's proxy router (`/opt/stealth-proxy`) and its entrypoint, with the stealth and chromium engines | image 158.0.8127.88-5 | BSD-3-Clause | https://github.com/Fijiy/stealth-browser |
 | stealth-checks (`/opt/stealth-checks`), with the stealth and chromium engines | the commit in stealth-browser's `docker/base/STEALTH_CHECKS_REVISION`, also in `/opt/stealth-checks/REVISION` | MIT; its mouse path follows Clearcote's SDK, BSD-3-Clause | https://github.com/Fijiy/stealth-checks |
 | The fonts stealth-browser brings in place of Windows's (Arimo, Tinos, Cousine, Gelasio, Carlito, Caladea, Selawik, DejaVu, Comic Neue, Noto Sans, Anton, Inconsolata), listed in its `/opt/stealth-browser/fonts/ATTRIBUTION.md` | stealth-browser's | Apache-2.0, SIL OFL 1.1, DejaVu Fonts License | https://github.com/Fijiy/stealth-browser |
 | Xvfb, tini, and the fonts Liberation, Noto, WenQuanYi Zen Hei, IPA Gothic and Unifont, in the stealth-browser image | Debian bookworm's | Xvfb X11/MIT; tini MIT (Expat); Liberation and Noto SIL OFL 1.1 (Noto Color Emoji also Apache-2.0); WenQuanYi Zen Hei GPL-2 with a font embedding exception; IPA Gothic IPA Font Licence 1.0; Unifont GPL-2+ | https://www.debian.org/ |

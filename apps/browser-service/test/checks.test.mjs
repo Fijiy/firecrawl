@@ -80,6 +80,8 @@ test('with stealth-checks it runs each page’s check, with the page asked for a
   assert.equal(kit.asked[0].mayTake, 25_000);
   assert.equal(kit.asked[0].solver, null);
   assert.equal(typeof kit.asked[0].log, 'function');
+  // No answer from the site yet: no status to judge by.
+  assert.equal(kit.asked[0].status(), null);
   assert.deepEqual(kit.made, []);
   // Once, as it starts: which stealth-checks, and that a puzzle stays.
   assert.deepEqual(said, ['stealth-checks 0.1.0 (8881e7e154f9) from /opt/stealth-checks: a robot check is waited on, pressed as a person presses it and reloaded once; a puzzle stays unsolved (no STEALTH_CHECKS_SOLVER_URL).']);
@@ -200,4 +202,15 @@ test('the real stealth-checks says a check that stays stays, and builds the solv
 
   assert.equal(found.cleared, false);
   assert.equal(found.solverUsed, false);
+});
+
+test("the site's last status reaches stealth-checks, which counts a check's words with a refusal as a check", async () => {
+  const kit = standIn({ answer: { cleared: true, kind: 'quiet', acted: [], solverUsed: false, movedAway: false, ms: 1_000 } });
+  const step = checkStep({ loaded: { checks: kit.checks, solvers: kit.solvers, from: 'stealth-checks' } });
+  let status = 403;
+  await step.run({ url: () => 'https://example.com/' }, { askedUrl: 'https://example.com/', mayTake: 25_000, lastResponse: () => ({ status: () => status }) });
+  assert.equal(kit.asked[0].status(), 403);
+  // Read when stealth-checks asks, so a page that came after the check is judged by its own status.
+  status = 200;
+  assert.equal(kit.asked[0].status(), 200);
 });

@@ -14,14 +14,14 @@
 //
 //   POST /scrape  {url, wait_after_load?, timeout?, headers?, check_selector?, skip_tls_verification?,
 //                  show_more?, optional?}
-//              -> {content, pageStatusCode, contentType, url, pageError?, robotCheck, shownMore?, budgetUsed?}
+//              -> {content, pageStatusCode, contentType, url, pageError?, robotCheck, shownMore?}
 //   GET  /health  -> {status, maxConcurrentPages, activePages}
 //
 // The fields past Firecrawl's own are this fork's: `show_more` opens a page's
-// folded parts before it is read (expand.mjs); `optional` marks a visit that
-// may be left out when its site's budget is used up (pace.mjs), answered with
-// `budgetUsed`; `robotCheck` says a robot check still stood in place of the
-// page when it was handed on.
+// folded parts before it is read (expand.mjs); `optional` is accepted and
+// changes nothing since sites have no budget of visits any more (pace.mjs);
+// `robotCheck` says a robot check still stood in place of the page when it was
+// handed on.
 //
 // A robot check is stealth-checks' (checks.mjs): it waits for one that clears
 // by itself, presses Cloudflare's box or a check's "Continue" button as a
@@ -274,11 +274,8 @@ const server = http.createServer(async (request, response) => {
       return answer(response, 200, { content: '', pageStatusCode: 403, pageError: 'navigation to private/internal resource is not allowed' });
     }
 
-    // A site that blocks an address it sees too often is visited at its pace; an optional visit over its budget isn't made.
-    if (!(await pace.visit(address.hostname, { optional: asked.optional === true }))) {
-      log(`Not reading ${address.hostname}: its visits for now are used up`);
-      return answer(response, 200, { content: '', pageStatusCode: 429, pageError: 'Visit budget used', budgetUsed: true });
-    }
+    // A site that blocks an address it sees too often is visited at its pace.
+    await pace.visit(address.hostname);
     const route = await routeFor(GATE, address.hostname);
     if (route === null) {
       // The user has Proxies and none can be used: the page is never read without them.
